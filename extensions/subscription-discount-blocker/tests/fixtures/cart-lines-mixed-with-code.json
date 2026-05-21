@@ -1,0 +1,63 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/1",
+            "sellingPlanAllocation": {
+              "sellingPlan": {
+                "id": "gid://shopify/SellingPlan/1"
+              }
+            }
+          },
+          {
+            "id": "gid://shopify/CartLine/2",
+            "sellingPlanAllocation": null
+          }
+        ]
+      },
+      "enteredDiscountCodes": [
+        { "code": "SAVE10" }
+      ]
+    },
+    "expectedOutput": {
+      "operations": [
+        {
+          "enteredDiscountCodesReject": {
+            "rejectedCodes": [
+              {
+                "code": "SAVE10",
+                "reason": "Discount codes cannot be applied to orders containing subscription items."
+              }
+            ]
+          }
+        },
+        {
+          "orderDiscountsAdd": {
+            "candidates": [
+              {
+                "message": "Discounts do not apply to subscription items.",
+                "targets": [
+                  {
+                    "orderSubtotal": {
+                      "excludedCartLineIds": ["gid://shopify/CartLine/1"]
+                    }
+                  }
+                ],
+                "value": {
+                  "percentage": {
+                    "value": 0
+                  }
+                }
+              }
+            ],
+            "selectionStrategy": "FIRST"
+          }
+        }
+      ]
+    }
+  }
+}

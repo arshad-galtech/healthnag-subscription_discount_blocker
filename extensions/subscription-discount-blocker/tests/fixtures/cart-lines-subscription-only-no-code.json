@@ -1,0 +1,24 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/1",
+            "sellingPlanAllocation": {
+              "sellingPlan": {
+                "id": "gid://shopify/SellingPlan/1"
+              }
+            }
+          }
+        ]
+      },
+      "enteredDiscountCodes": []
+    },
+    "expectedOutput": {
+      "operations": []
+    }
+  }
+}

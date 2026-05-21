@@ -1,0 +1,15 @@
+query CartInput {
+  cart {
+    lines {
+      id
+      sellingPlanAllocation {
+        sellingPlan {
+          id
+        }
+      }
+    }
+  }
+  enteredDiscountCodes {
+    code
+  }
+}

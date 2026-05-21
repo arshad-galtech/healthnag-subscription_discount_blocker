@@ -10,62 +10,27 @@
 export function cartLinesDiscountsGenerateRun(input) {
   const lines = input.cart.lines;
 
-  if (!lines.length) {
-    return { operations: [] };
-  }
+  if (!lines.length) return { operations: [] };
 
-  const subscriptionLineIds = lines
-    .filter((line) => line.sellingPlanAllocation !== null)
-    .map((line) => line.id);
+  const hasSubscriptions = lines.some((line) => line.sellingPlanAllocation !== null);
+  const hasOneTimeItems = lines.some((line) => line.sellingPlanAllocation === null);
 
-  const hasSubscriptions = subscriptionLineIds.length > 0;
-  const hasOneTimeItems = subscriptionLineIds.length < lines.length;
+  if (!hasSubscriptions) return { operations: [] };
 
-  // Cart is all one-time items — do not interfere
-  if (!hasSubscriptions) {
-    return { operations: [] };
-  }
+  // Mixed cart — let discount apply normally to all items
+  if (hasOneTimeItems) return { operations: [] };
 
-  const operations = [];
+  // Subscription-only cart — block all rejectable codes
+  const rejectableCodes = input.enteredDiscountCodes.filter((dc) => dc.rejectable);
 
-  // Reject any entered discount codes whenever subscriptions are present
-  if (input.enteredDiscountCodes.length > 0) {
-    operations.push({
+  if (!rejectableCodes.length) return { operations: [] };
+
+  return {
+    operations: [{
       enteredDiscountCodesReject: {
-        codes: input.enteredDiscountCodes.map((dc) => ({ code: dc.code })),
-        message: 'Discount codes cannot be applied to orders containing subscription items.',
+        codes: rejectableCodes.map((dc) => ({ code: dc.code })),
+        message: 'Discount codes cannot be applied to orders containing only subscription items.',
       },
-    });
-  }
-
-  // Mixed cart: explicitly apply a 0% order discount that excludes subscription lines,
-  // which blocks any automatic order-level discount from touching subscription items.
-  if (hasOneTimeItems) {
-    operations.push({
-      orderDiscountsAdd: {
-        candidates: [
-          {
-            message: 'Discounts do not apply to subscription items.',
-            targets: [
-              {
-                orderSubtotal: {
-                  excludedCartLineIds: subscriptionLineIds,
-                },
-              },
-            ],
-            value: {
-              percentage: {
-                value: 0,
-              },
-            },
-          },
-        ],
-        selectionStrategy: 'FIRST',
-      },
-    });
-  }
-
-  // Subscription-only cart: return operations (possibly just code rejection above).
-  // No productDiscountsAdd / orderDiscountsAdd means no automatic discounts are applied.
-  return { operations };
+    }],
+  };
 }

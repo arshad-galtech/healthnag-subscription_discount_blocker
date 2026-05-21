@@ -32,10 +32,8 @@ export function cartLinesDiscountsGenerateRun(input) {
   if (input.enteredDiscountCodes.length > 0) {
     operations.push({
       enteredDiscountCodesReject: {
-        rejectedCodes: input.enteredDiscountCodes.map((dc) => ({
-          code: dc.code,
-          reason: 'Discount codes cannot be applied to orders containing subscription items.',
-        })),
+        codes: input.enteredDiscountCodes.map((dc) => ({ code: dc.code })),
+        message: 'Discount codes cannot be applied to orders containing subscription items.',
       },
     });
   }

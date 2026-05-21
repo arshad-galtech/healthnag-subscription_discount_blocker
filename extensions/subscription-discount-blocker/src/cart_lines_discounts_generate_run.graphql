@@ -8,8 +8,22 @@ query CartInput {
         }
       }
     }
+    discountApplications {
+      allocationMethod
+      targetType
+      value {
+        ... on PricingPercentageValue {
+          percentage
+        }
+        ... on MoneyV2 {
+          amount
+          currencyCode
+        }
+      }
+    }
   }
   enteredDiscountCodes {
     code
+    rejectable
   }
 }

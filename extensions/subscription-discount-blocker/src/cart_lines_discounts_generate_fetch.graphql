@@ -1,0 +1,15 @@
+query FetchInput {
+  cart {
+    lines {
+      sellingPlanAllocation {
+        sellingPlan {
+          id
+        }
+      }
+    }
+  }
+  enteredDiscountCodes {
+    code
+    rejectable
+  }
+}

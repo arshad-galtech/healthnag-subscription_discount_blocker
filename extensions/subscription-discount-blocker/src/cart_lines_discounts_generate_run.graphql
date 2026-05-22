@@ -13,4 +13,9 @@ query CartInput {
     code
     rejectable
   }
+  shop {
+    metafield(namespace: "discount_blocker", key: "code_rules") {
+      value
+    }
+  }
 }
